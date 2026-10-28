@@ -2336,6 +2336,7 @@
       if (activeBtn) activeBtn.classList.add('active');
 
       document.documentElement.lang = lang;
+      if (selected && window.__onLangChange) window.__onLangChange(selected);
     }
 
     // Smooth-scroll to the target section within the active language container
@@ -2381,6 +2382,17 @@
         scaleX: 1,
         ease: 'none',
         scrollTrigger: { start: 0, end: 'max', scrub: 0.3 }
+      });
+
+      // Nav hides while scrolling down, comes back on scroll up
+      var nav = document.querySelector('nav');
+      ScrollTrigger.create({
+        start: 0,
+        end: 'max',
+        onUpdate: function (self) {
+          var hide = self.direction === 1 && self.scroll() > 120;
+          gsap.to(nav, { yPercent: hide ? -100 : 0, duration: 0.4, ease: 'power3.out', overwrite: 'auto' });
+        }
       });
 
       var ctx, mm;
@@ -2518,21 +2530,28 @@
         ScrollTrigger.refresh();
       }
 
-      // Intro: curtain counts to 100 and lifts, then the hero animates in
+      // Rebuild animations for the newly visible language
+      window.__onLangChange = animateLang;
+
+      // Intro: curtain counts to 100 and lifts, then the hero animates in.
+      // Waits for fonts so SplitText measures the final glyphs.
       var count = { value: 0 };
       var countEl = document.querySelector('.curtain-count');
-      gsap.timeline({
-        onComplete: function () { root.classList.remove('intro'); }
-      })
-        .to(count, {
-          value: 100,
-          duration: 1.1,
-          ease: 'power2.inOut',
-          onUpdate: function () { countEl.textContent = Math.round(count.value); }
+      var fontsReady = document.fonts ? document.fonts.ready : Promise.resolve();
+      fontsReady.then(function () {
+        gsap.timeline({
+          onComplete: function () { root.classList.remove('intro'); }
         })
-        .to('.curtain', { yPercent: -100, duration: 1, ease: 'expo.inOut' }, '+=0.1')
-        .from('nav', { autoAlpha: 0, y: -20, duration: 0.8, ease: 'power3.out' }, '-=0.4')
-        .add(function () { animateLang(document.querySelector('.lang-content.active')); }, '-=0.9');
+          .to(count, {
+            value: 100,
+            duration: 1.1,
+            ease: 'power2.inOut',
+            onUpdate: function () { countEl.textContent = Math.round(count.value); }
+          })
+          .to('.curtain', { yPercent: -100, duration: 1, ease: 'expo.inOut' }, '+=0.1')
+          .from('nav', { autoAlpha: 0, y: -20, duration: 0.8, ease: 'power3.out' }, '-=0.4')
+          .add(function () { animateLang(document.querySelector('.lang-content.active')); }, '-=0.9');
+      });
     })();
   </script>
 </body>
