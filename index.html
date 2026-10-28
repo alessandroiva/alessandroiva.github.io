@@ -8,6 +8,16 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+  <script>
+    // Flag motion early so the intro curtain covers the page before first paint
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.documentElement.classList.add('motion', 'intro');
+      setTimeout(function () {
+        if (!window.gsap) document.documentElement.classList.remove('motion');
+        document.documentElement.classList.remove('intro');
+      }, 4000);
+    }
+  </script>
   <style>
     :root {
       --bg: #fafaf9;
@@ -561,6 +571,185 @@
       color: var(--faint);
     }
 
+    /* Motion: intro curtain, progress bar, rotator, marquee, pinned projects */
+    html.lenis,
+    html.lenis body {
+      height: auto;
+    }
+
+    .lenis.lenis-stopped {
+      overflow: clip;
+    }
+
+    .curtain {
+      display: none;
+    }
+
+    html.intro .curtain {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      padding: var(--gutter);
+      background: var(--ink);
+      color: var(--bg);
+    }
+
+    .curtain-label {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--faint);
+    }
+
+    .curtain-count {
+      font-family: var(--font-display);
+      font-size: clamp(72px, 16vw, 240px);
+      font-weight: 600;
+      line-height: 0.8;
+      letter-spacing: -0.05em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      z-index: 150;
+      background: #fff;
+      mix-blend-mode: difference;
+      transform: scaleX(0);
+      transform-origin: 0 50%;
+    }
+
+    html:not(.motion) .progress {
+      display: none;
+    }
+
+    .hero h1 {
+      margin-bottom: clamp(20px, 2.5vw, 36px);
+    }
+
+    .hero .rotator {
+      grid-column: 1 / -1;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      gap: 0 0.35em;
+      font-family: var(--font-display);
+      font-size: clamp(22px, 3vw, 44px);
+      font-weight: 500;
+      line-height: 1.15;
+      letter-spacing: -0.025em;
+      color: var(--muted);
+      margin-bottom: clamp(32px, 5vw, 64px);
+    }
+
+    .rotator-words {
+      display: inline-grid;
+      overflow: hidden;
+      padding-bottom: 0.08em;
+      color: var(--ink);
+    }
+
+    .rotator-words span {
+      grid-area: 1 / 1;
+      white-space: nowrap;
+    }
+
+    .rotator-words span:not(:first-child) {
+      display: none;
+    }
+
+    html.motion .rotator-words span:not(:first-child) {
+      display: block;
+    }
+
+    .marquee {
+      overflow: hidden;
+      border-top: 1px solid var(--ink);
+      border-bottom: 1px solid var(--ink);
+      padding: clamp(18px, 2.5vw, 32px) 0;
+    }
+
+    .marquee-track {
+      display: flex;
+      width: max-content;
+    }
+
+    .marquee-track span {
+      font-family: var(--font-display);
+      font-size: clamp(40px, 7vw, 112px);
+      font-weight: 600;
+      line-height: 1;
+      letter-spacing: -0.04em;
+      white-space: nowrap;
+      padding-right: 0.45em;
+      color: var(--ink);
+    }
+
+    .marquee-track span:nth-child(even) {
+      color: transparent;
+      -webkit-text-stroke: 1px var(--ink);
+    }
+
+    #projects {
+      overflow: hidden;
+    }
+
+    #projects.is-horizontal {
+      display: flex;
+      align-items: center;
+      min-height: 100vh;
+      padding: 80px 0 40px;
+    }
+
+    /* Heading and tiles form one strip that slides sideways */
+    .is-horizontal .container {
+      display: flex;
+      align-items: center;
+      gap: clamp(48px, 6vw, 96px);
+      width: max-content;
+      max-width: none;
+      margin: 0;
+      padding: 0 var(--gutter) 0 max(var(--gutter), calc((100vw - 1320px) / 2 + var(--gutter)));
+    }
+
+    #projects.is-horizontal h2 {
+      flex: 0 0 auto;
+      width: min(34vw, 520px);
+      margin-bottom: 0;
+    }
+
+    .is-horizontal .projects-grid {
+      display: flex;
+      width: max-content;
+    }
+
+    .is-horizontal .project-card {
+      flex: 0 0 auto;
+      width: clamp(420px, 36vw, 520px);
+      padding: 32px 36px;
+    }
+
+    .is-horizontal .project-card::before {
+      margin-bottom: 20px;
+    }
+
+    .is-horizontal .project-card h3 {
+      font-size: clamp(22px, 2vw, 28px);
+    }
+
+    .is-horizontal .project-card p {
+      font-size: 15px;
+    }
+
     /* Hidden language sections */
     .lang-content {
       display: none;
@@ -628,6 +817,12 @@
   </style>
 </head>
 <body>
+  <div class="curtain" aria-hidden="true">
+    <span class="curtain-label">Alessandro Ivashkevich — Portfolio</span>
+    <span class="curtain-count">0</span>
+  </div>
+  <div class="progress" aria-hidden="true"></div>
+
   <!-- Navigation -->
   <nav>
     <div class="container">
@@ -657,6 +852,7 @@
     <section class="hero">
       <div class="container">
         <h1>Alessandro Ivashkevich</h1>
+        <div class="rotator"><span>Working on</span> <span class="rotator-words"><span>AI agents</span><span>Machine learning</span><span>Analytics engineering</span><span>Optimization</span></span></div>
         <p class="tagline">Data Scientist & Business Analytics Enthusiast</p>
         <p>MSc student in Data Sciences & Business Analytics at ESSEC & CentraleSupélec. Passionate about transforming raw data into actionable insights and building innovative solutions at the intersection of technology and business.</p>
         <div class="cta-buttons">
@@ -815,6 +1011,10 @@
         </div>
       </div>
     </section>
+
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee-track"><span>Python</span><span>SQL</span><span>dbt</span><span>Looker</span><span>LangGraph</span><span>LangChain</span><span>TensorFlow</span><span>Spark</span><span>R</span><span>Power BI</span><span>Tableau</span><span>C++</span><span>Python</span><span>SQL</span><span>dbt</span><span>Looker</span><span>LangGraph</span><span>LangChain</span><span>TensorFlow</span><span>Spark</span><span>R</span><span>Power BI</span><span>Tableau</span><span>C++</span></div>
+    </div>
 
     <section id="skills">
       <div class="container">
@@ -1025,6 +1225,7 @@
     <section class="hero">
       <div class="container">
         <h1>Alessandro Ivashkevich</h1>
+        <div class="rotator"><span>Je travaille sur</span> <span class="rotator-words"><span>les agents IA</span><span>le machine learning</span><span>l’analytics engineering</span><span>l’optimisation</span></span></div>
         <p class="tagline">Data scientist, passionné de business analytics</p>
         <p>Étudiant en master de data science et business analytics à l’ESSEC et CentraleSupélec. J’aime transformer des données brutes en insights actionnables et concevoir des solutions à l’intersection de la tech et du business.</p>
         <div class="cta-buttons">
@@ -1180,6 +1381,10 @@
         </div>
       </div>
     </section>
+
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee-track"><span>Python</span><span>SQL</span><span>dbt</span><span>Looker</span><span>LangGraph</span><span>LangChain</span><span>TensorFlow</span><span>Spark</span><span>R</span><span>Power BI</span><span>Tableau</span><span>C++</span><span>Python</span><span>SQL</span><span>dbt</span><span>Looker</span><span>LangGraph</span><span>LangChain</span><span>TensorFlow</span><span>Spark</span><span>R</span><span>Power BI</span><span>Tableau</span><span>C++</span></div>
+    </div>
 
     <section id="skills">
       <div class="container">
@@ -1387,6 +1592,7 @@
     <section class="hero">
       <div class="container">
         <h1>Alessandro Ivashkevich</h1>
+        <div class="rotator"><span>Mi occupo di</span> <span class="rotator-words"><span>agenti IA</span><span>machine learning</span><span>analytics engineering</span><span>ottimizzazione</span></span></div>
         <p class="tagline">Data scientist e appassionato di business analytics</p>
         <p>Studente di laurea magistrale in Data Science & Business Analytics presso ESSEC e CentraleSupélec. Mi piace trasformare dati grezzi in insight utili e creare soluzioni all’incrocio tra tecnologia e business.</p>
         <div class="cta-buttons">
@@ -1542,6 +1748,10 @@
         </div>
       </div>
     </section>
+
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee-track"><span>Python</span><span>SQL</span><span>dbt</span><span>Looker</span><span>LangGraph</span><span>LangChain</span><span>TensorFlow</span><span>Spark</span><span>R</span><span>Power BI</span><span>Tableau</span><span>C++</span><span>Python</span><span>SQL</span><span>dbt</span><span>Looker</span><span>LangGraph</span><span>LangChain</span><span>TensorFlow</span><span>Spark</span><span>R</span><span>Power BI</span><span>Tableau</span><span>C++</span></div>
+    </div>
 
     <section id="skills">
       <div class="container">
@@ -1749,6 +1959,7 @@
     <section class="hero">
       <div class="container">
         <h1>Алессандро Ивашкевич</h1>
+        <div class="rotator"><span>Занимаюсь</span> <span class="rotator-words"><span>ИИ‑агентами</span><span>машинным обучением</span><span>аналитической инженерией</span><span>оптимизацией</span></span></div>
         <p class="tagline">Дата‑сайентист и специалист по бизнес‑аналитике</p>
         <p>Магистрант программы по науке о данных и бизнес‑аналитике в ESSEC и CentraleSupélec. Превращаю сырые данные в практичные инсайты и создаю решения на стыке технологий и бизнеса.</p>
         <div class="cta-buttons">
@@ -1904,6 +2115,10 @@
         </div>
       </div>
     </section>
+
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee-track"><span>Python</span><span>SQL</span><span>dbt</span><span>Looker</span><span>LangGraph</span><span>LangChain</span><span>TensorFlow</span><span>Spark</span><span>R</span><span>Power BI</span><span>Tableau</span><span>C++</span><span>Python</span><span>SQL</span><span>dbt</span><span>Looker</span><span>LangGraph</span><span>LangChain</span><span>TensorFlow</span><span>Spark</span><span>R</span><span>Power BI</span><span>Tableau</span><span>C++</span></div>
+    </div>
 
     <section id="skills">
       <div class="container">
@@ -2134,9 +2349,191 @@
       const target = activeLangContainer.querySelector('#' + id);
       if (target) {
         e.preventDefault();
-        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        if (window.__lenis) window.__lenis.scrollTo(target);
+        else target.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
     });
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.4/dist/lenis.min.js"></script>
+  <script>
+    // --- Motion: Lenis smooth scroll + GSAP intro, reveals, parallax ---
+    (function () {
+      var root = document.documentElement;
+      if (!root.classList.contains('motion') || !window.gsap || !window.ScrollTrigger || !window.SplitText) {
+        root.classList.remove('motion', 'intro');
+        return;
+      }
+      gsap.registerPlugin(ScrollTrigger, SplitText);
+
+      if (window.Lenis) {
+        var lenis = new Lenis({ lerp: 0.09 });
+        window.__lenis = lenis;
+        lenis.on('scroll', ScrollTrigger.update);
+        gsap.ticker.add(function (time) { lenis.raf(time * 1000); });
+        gsap.ticker.lagSmoothing(0);
+      }
+
+      gsap.to('.progress', {
+        scaleX: 1,
+        ease: 'none',
+        scrollTrigger: { start: 0, end: 'max', scrub: 0.3 }
+      });
+
+      var ctx, mm;
+
+      // Builds every per-language animation inside the visible container
+      function animateLang(container) {
+        if (ctx) ctx.revert();
+        if (mm) mm.revert();
+
+        ctx = gsap.context(function () {
+          var hero = container.querySelector('.hero');
+          var h1 = hero.querySelector('h1');
+          var name = SplitText.create(h1, { type: 'words,chars', mask: 'words' });
+
+          gsap.timeline()
+            .from(name.chars, { yPercent: 115, duration: 1.2, ease: 'expo.out', stagger: 0.03 })
+            .from(hero.querySelectorAll('.rotator, .tagline, p:not(.tagline), .cta-buttons'), {
+              y: 30, autoAlpha: 0, duration: 0.9, ease: 'power3.out', stagger: 0.1
+            }, '-=0.8');
+
+          // Rotating word under the name
+          var words = gsap.utils.toArray(hero.querySelectorAll('.rotator-words span'));
+          gsap.set(words, { yPercent: 105 });
+          gsap.set(words[0], { yPercent: 0 });
+          var rotate = gsap.timeline({ repeat: -1, delay: 1.2 });
+          words.forEach(function (word, i) {
+            var next = words[(i + 1) % words.length];
+            rotate
+              .to(word, { yPercent: -105, duration: 0.8, ease: 'expo.inOut' }, '+=1.6')
+              .fromTo(next, { yPercent: 105 }, { yPercent: 0, duration: 0.8, ease: 'expo.inOut', immediateRender: false }, '<');
+          });
+
+          // Hero drifts up and fades as you scroll away
+          gsap.to(hero.querySelector('.container'), {
+            yPercent: -12,
+            autoAlpha: 0.2,
+            ease: 'none',
+            scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true }
+          });
+
+          // Section headings: line reveal + parallax
+          container.querySelectorAll('section:not(.hero) h2').forEach(function (h2) {
+            SplitText.create(h2, {
+              type: 'lines',
+              mask: 'lines',
+              autoSplit: true,
+              onSplit: function (self) {
+                return gsap.from(self.lines, {
+                  yPercent: 110,
+                  duration: 1.1,
+                  ease: 'expo.out',
+                  stagger: 0.08,
+                  scrollTrigger: { trigger: h2, start: 'top 85%' }
+                });
+              }
+            });
+            if (!h2.closest('#projects')) {
+              gsap.fromTo(h2, { y: 50 }, {
+                y: -50,
+                ease: 'none',
+                scrollTrigger: { trigger: h2.closest('section'), start: 'top bottom', end: 'bottom top', scrub: true }
+              });
+            }
+          });
+
+          // Rows and blocks fade up in batches
+          var blocks = container.querySelectorAll('.about-text p, .experience-item, .skill-category, .contact-content > *');
+          gsap.set(blocks, { y: 40, autoAlpha: 0 });
+          ScrollTrigger.batch(blocks, {
+            start: 'top 90%',
+            once: true,
+            onEnter: function (els) {
+              gsap.to(els, { y: 0, autoAlpha: 1, duration: 0.9, ease: 'power3.out', stagger: 0.08 });
+            }
+          });
+
+          // Photo: clip reveal + inner parallax
+          container.querySelectorAll('.about-image').forEach(function (frame) {
+            var img = frame.querySelector('img');
+            gsap.from(frame, {
+              clipPath: 'inset(100% 0% 0% 0%)',
+              duration: 1.4,
+              ease: 'expo.inOut',
+              scrollTrigger: { trigger: frame, start: 'top 80%' }
+            });
+            gsap.fromTo(img, { yPercent: -8, scale: 1.2 }, {
+              yPercent: 8,
+              scale: 1.2,
+              ease: 'none',
+              scrollTrigger: { trigger: frame, start: 'top bottom', end: 'bottom top', scrub: true }
+            });
+          });
+
+          // Skills marquee: constant drift, speeds up with scroll velocity
+          container.querySelectorAll('.marquee-track').forEach(function (track) {
+            var loop = gsap.to(track, { xPercent: -50, duration: 40, ease: 'none', repeat: -1 });
+            ScrollTrigger.create({
+              trigger: track,
+              start: 'top bottom',
+              end: 'bottom top',
+              onUpdate: function (self) {
+                var boost = gsap.utils.clamp(1, 8, 1 + Math.abs(self.getVelocity()) / 250);
+                gsap.timeline({ overwrite: true })
+                  .to(loop, { timeScale: boost, duration: 0.2 })
+                  .to(loop, { timeScale: 1, duration: 1.2 });
+              }
+            });
+          });
+        }, container);
+
+        // Projects: pinned horizontal scroll on desktop only
+        mm = gsap.matchMedia();
+        mm.add('(min-width: 969px) and (min-height: 640px)', function () {
+          var section = container.querySelector('#projects');
+          var strip = section.querySelector('.container');
+          section.classList.add('is-horizontal');
+          function distance() {
+            return Math.max(0, strip.scrollWidth - root.clientWidth);
+          }
+          gsap.to(strip, {
+            x: function () { return -distance(); },
+            ease: 'none',
+            scrollTrigger: {
+              trigger: section,
+              start: 'top top',
+              end: function () { return '+=' + distance(); },
+              pin: true,
+              scrub: 0.6,
+              invalidateOnRefresh: true
+            }
+          });
+          return function () { section.classList.remove('is-horizontal'); };
+        });
+
+        ScrollTrigger.refresh();
+      }
+
+      // Intro: curtain counts to 100 and lifts, then the hero animates in
+      var count = { value: 0 };
+      var countEl = document.querySelector('.curtain-count');
+      gsap.timeline({
+        onComplete: function () { root.classList.remove('intro'); }
+      })
+        .to(count, {
+          value: 100,
+          duration: 1.1,
+          ease: 'power2.inOut',
+          onUpdate: function () { countEl.textContent = Math.round(count.value); }
+        })
+        .to('.curtain', { yPercent: -100, duration: 1, ease: 'expo.inOut' }, '+=0.1')
+        .from('nav', { autoAlpha: 0, y: -20, duration: 0.8, ease: 'power3.out' }, '-=0.4')
+        .add(function () { animateLang(document.querySelector('.lang-content.active')); }, '-=0.9');
+    })();
   </script>
 </body>
 </html>
